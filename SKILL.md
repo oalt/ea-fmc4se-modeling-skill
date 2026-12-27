@@ -96,6 +96,12 @@ the CAV describe how components belong together; they come on top in those views
 
 **(open)** The user hasn't shown yet how a circuit-like structure is laid out. Ask before building the first one.
 
+## Starting a new FMC4SE model
+
+For a new model, copy `${CLAUDE_PLUGIN_ROOT}/templates/EmptyFMC4SE.eapx` and rename the copy. The FMC4SE
+technology is already imported into it. Follow "Starting a new EA model from the bundled template" in the
+`ea-uml-modeling` skill for the copy command and the next steps, using this template instead of `Empty.eapx`.
+
 ## How an FMC diagram looks in EA
 
 - A FMC diagram has EA diagram type **`Object`**, and `StyleEx` holds the entry **`MDGDgm="FMC4SE::FMC4SE;"`**
