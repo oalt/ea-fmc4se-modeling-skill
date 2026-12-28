@@ -282,7 +282,8 @@ diagram only when the user asks for it.
   **empty** (the label then shows the type).
 - A connection between two ports is a connector of type **`Connector`** with the stereotype **`access type`**
   (`create_connector`, then `update_connector(stereotype: "access type")`), from the output port to the input port.
-  A DiagramLink is not needed for it to show. **Set the direction** so the connection shows the direction of the
+  A DiagramLink is not needed for it to show, but it is needed for the line style (see "Line style of
+  connectors"). **Set the direction** so the connection shows the direction of the
   flow: `update_connector(direction: "Source -> Destination")`, with the output port as source and the input port
   as target. Without it the direction stays `Unspecified` and no arrow is drawn. The stereotype is kept.
 - **Port position:** a port is 15×15 and sits on the edge of its component (left edge: `left = parent.left - 7`,
@@ -311,6 +312,21 @@ Kind colors (`Chain` orange, `Electronic` green, `Software` blue), so use it to 
 | Port of a component (channel end) | `Port` (embedded) | `channel` | yes |
 | Connection between two ports | `Connector` | `access type` | yes |
 | Read / write access | (open) | (open) | no |
+
+## Line style of connectors: Orthogonal Rounded
+
+**(rule from the user) Every connector on an FMC4SE diagram is drawn as "Orthogonal - Rounded"**: its style holds
+the entry **`TREE=OR`**. This applies to all connectors (connections between ports, Compositions, `referenceOf`
+dependencies and any other) and to every diagram that shows them (AV, DV, CAV).
+
+The style belongs to the DiagramLink, not to the connector, so set it once per diagram and connector, after both
+ends are placed on the diagram. **(verified in the image export)** with these two calls:
+
+1. `create_diagram_link(diagramGuid, connectorGuid)`, also when the connector already shows on its own. The
+   result lists the diagram's links with their current `Style`.
+2. `update_diagram_link(diagramGuid, connectorGuid, style: ...)`. `style` **replaces the whole string**, so take the
+   current `Style`, keep its other entries, and set `Mode=3` (custom line, `TREE` only works with it) and
+   `TREE=OR`, e.g. `Mode=3;TREE=OR;` for an empty style.
 
 ## Which components may contain which (rules from the user)
 
@@ -505,11 +521,11 @@ rows), actuator chains at `810`; system frame `160, -50, 920` wide, `320` high f
    diagram (see above).
 3. Create agents, storages and channels as elements in the package (not nested in the diagram), then place them
    with `add_element_to_diagram`.
-4. Create the accesses and channel connections as connectors in the direction of the information flow, then check
-   with `ea://diagram/{guid}/image`.
+4. Create the accesses and channel connections as connectors in the direction of the information flow, then set
+   `TREE=OR` on every connector of every diagram (see "Line style of connectors") and check with
+   `ea://diagram/{guid}/image`.
 5. Layout: group agents on one level, storages and channels between or below them, keep access arrows
-   short and crossing-free. Use right-angled connectors as in activity diagrams (`update_diagram_link` with
-   `EDGE=2;` and waypoints; see the `ea-uml-modeling` skill) once the elements are placed.
+   short and crossing-free.
 
 ## Things to extend in this skill
 
